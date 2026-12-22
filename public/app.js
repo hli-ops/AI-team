@@ -14,6 +14,13 @@ const defaults = () => {
       { id: 'research', name: 'Researcher', model: m.research, instructions: 'Gather the relevant facts, constraints and options. Be concise and say what you are unsure of.' },
       { id: 'build', name: 'Builder', model: m.build, instructions: 'Produce the actual deliverable: code, copy or a plan. Make it complete and usable.' },
       { id: 'critic', name: 'Critic', model: m.critic, instructions: 'Find risks, edge cases and weak assumptions, and say how to fix each.' },
+      { id: 'architect', name: 'Architect', model: 'openai/gpt-6.3-astra', instructions: 'Design the structure and the steps before anything is built.' },
+      { id: 'design', name: 'Designer', model: 'google/gemini-4-neon', instructions: 'Shape the look, layout and user experience.' },
+      { id: 'writer', name: 'Writer', model: 'anthropic/claude-sonnet-5.6', instructions: 'Write clear, engaging text in the right tone.' },
+      { id: 'analyst', name: 'Analyst', model: 'deepseek/deepseek-v4.1-flash', instructions: 'Work through numbers, data and comparisons, showing your reasoning.' },
+      { id: 'tester', name: 'Tester', model: 'deepseek/deepseek-v4.1-flash', instructions: 'Write test cases and find where the work would break.' },
+      { id: 'facts', name: 'Fact Checker', model: 'anthropic/claude-haiku-5.5', instructions: 'Check claims and flag anything doubtful or unverified.' },
+      { id: 'marketer', name: 'Strategist', model: 'x-ai/grok-4.7', instructions: 'Think about the audience, goals and how to win them over.' },
     ],
     finisher: { id: 'finisher', name: 'Finisher', model: m.finisher, instructions: "Combine the team's work into one clear, correct answer. Resolve disagreements." },
   };
@@ -21,7 +28,7 @@ const defaults = () => {
 
 function load() {
   try {
-    const saved = JSON.parse(localStorage.getItem('team'));
+    const saved = JSON.parse(localStorage.getItem('team2'));
     if (saved?.lead && saved.finisher && saved.workers?.length) return saved;
   } catch {}
   return defaults();
@@ -31,7 +38,7 @@ let team = load();
 let controller = null;
 let timer;
 const cards = new Map();
-const save = () => localStorage.setItem('team', JSON.stringify(team));
+const save = () => localStorage.setItem('team2', JSON.stringify(team));
 
 function card(role, hue, removable) {
   const el = $('#card').content.firstElementChild.cloneNode(true);
@@ -59,11 +66,11 @@ function card(role, hue, removable) {
 
 function render() {
   cards.clear();
-  const hues = [190, 140, 35, 320, 225, 80];
+  const hues = [190, 140, 35, 320, 225, 80, 15, 265, 55, 170, 290, 110];
   $('#lead').replaceChildren(card(team.lead, 265));
   $('#workers').replaceChildren(...team.workers.map((w, i) => card(w, hues[i % hues.length], team.workers.length > 1)));
   $('#finisher').replaceChildren(card(team.finisher, 345));
-  $('#add').disabled = team.workers.length >= 6;
+  $('#add').disabled = team.workers.length >= 12;
   $('#copy').hidden = true;
 }
 
@@ -117,7 +124,7 @@ function lock(running) {
   $('#run').classList.toggle('stop', running);
   document.body.classList.toggle('running', running);
   for (const el of document.querySelectorAll('.card input, .card textarea, .remove, #add, .presets button')) el.disabled = running;
-  if (!running) $('#add').disabled = team.workers.length >= 6;
+  if (!running) $('#add').disabled = team.workers.length >= 12;
 }
 
 async function run() {
@@ -206,7 +213,61 @@ $('#keyDialog').onclose = () => {
 keyLabel();
 render();
 
+// Model library and the one-click mixed team
+let library = [];
+const DREAM = { lead: 'anthropic/', research: 'perplexity/', build: 'anthropic/', critic: 'x-ai/', architect: 'openai/', design: 'google/', writer: 'moonshotai/', analyst: 'qwen/', tester: 'deepseek/', facts: 'perplexity/', marketer: 'x-ai/', finisher: 'openai/' };
+const LIKE = { 'anthropic/': /sonnet/, 'openai/': /gpt-\d/, 'google/': /gemini/, 'x-ai/': /grok/, 'perplexity/': /sonar/ };
+const SKIP = /image|audio|free|mini|nano|lite|preview|oss|deep-research|multi-agent|custom|guard|embed/;
+const roles = () => [team.lead, ...team.workers, team.finisher];
+
+function dreamTeam() {
+  for (const r of roles()) {
+    const pre = DREAM[r.id];
+    const found = library.filter((m) => pre && m.id.startsWith(pre) && !SKIP.test(m.id)).sort((a, b) => b.created - a.created);
+    const best = found.find((m) => LIKE[pre]?.test(m.id)) || found[0];
+    if (best) r.model = best.id;
+  }
+  save();
+  render();
+}
+
+function showLibrary() {
+  const q = $('#search').value.toLowerCase();
+  const hits = library.filter((m) => `${m.id} ${m.name}`.toLowerCase().includes(q));
+  $('#count').textContent = `${hits.length} models`;
+  $('#list').replaceChildren(...hits.map((m) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = m.name;
+    b.title = m.id;
+    b.onclick = () => {
+      if (controller) return;
+      const role = roles().find((r) => r.id === $('#target').value);
+      if (!role) return;
+      role.model = m.id;
+      save();
+      render();
+      $('#notice').textContent = `${m.name} is now your ${role.name}.`;
+    };
+    return b;
+  }));
+}
+
+$('#search').oninput = showLibrary;
+$('#target').onfocus = () => {
+  const chosen = $('#target').value;
+  $('#target').replaceChildren(...roles().map((r) => new Option(r.name, r.id)));
+  if (roles().some((r) => r.id === chosen)) $('#target').value = chosen;
+};
+$('#target').onfocus();
+$('#dream').onclick = dreamTeam;
+
 fetch('/api/models')
   .then((r) => (r.ok ? r.json() : []))
-  .then((list) => $('#models').replaceChildren(...list.map((m) => new Option(m.name, m.id))))
+  .then((list) => {
+    library = list;
+    $('#models').replaceChildren(...list.map((m) => new Option(m.name, m.id)));
+    showLibrary();
+    if (!localStorage.getItem('team2') && !controller) dreamTeam();
+  })
   .catch(() => {});

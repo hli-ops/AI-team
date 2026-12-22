@@ -22,6 +22,7 @@
         <div class="bar">
           <div class="presets">
             <span>Line-up</span>
+            <button type="button" id="dream">✨ Dream team</button>
             <button type="button" data-preset="balanced">Balanced</button>
             <button type="button" data-preset="fast">Fast and cheap</button>
             <button type="button" data-preset="max">Max quality</button>
@@ -31,6 +32,12 @@
       </form>
       <p id="notice" role="alert"></p>
     </section>
+
+    <details class="library">
+      <summary>Model library <span id="count"></span></summary>
+      <div class="bar"><input id="search" placeholder="Search Claude, GPT, Qwen, Kimi…" aria-label="Search models"><label>Assign to <select id="target"></select></label></div>
+      <div id="list"></div>
+    </details>
 
     <div class="stats">
       <div><b id="time">0.0s</b>elapsed</div>

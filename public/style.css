@@ -68,3 +68,25 @@ dialog{margin:auto;width:min(420px,92vw);background:#14122a;color:var(--text);bo
 dialog::backdrop{background:#0009;backdrop-filter:blur(6px)}
 dialog p{color:var(--muted);font-size:14px;margin:6px 0 12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Neon mission control */
+:root { color-scheme: dark; }
+body { background: radial-gradient(1200px 600px at 10% -10%, #3b1d8f88, transparent), radial-gradient(900px 600px at 100% 0, #00798c77, transparent), #070916; color: #eef1ff; }
+h1 { font-size: clamp(2.4rem, 7vw, 4.8rem); }
+h1, h1 em { background: linear-gradient(90deg, #5ef2ff, #a98bff, #ff5fc4, #5ef2ff); background-size: 300%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 8s linear infinite; }
+@keyframes shine { to { background-position: 300%; } }
+.card { background: linear-gradient(160deg, hsl(var(--hue) 75% 22% / .75), #0d1124ee); border: 1px solid hsl(var(--hue) 90% 62% / .55); border-radius: 20px; box-shadow: 0 0 24px hsl(var(--hue) 90% 55% / .18); transition: transform .25s, box-shadow .25s; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 8px 40px hsl(var(--hue) 90% 55% / .4); }
+.card[data-state="running"] { animation: glow 1.2s ease-in-out infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 48px hsl(var(--hue) 100% 62% / .75); } }
+.avatar { background: conic-gradient(from 45deg, hsl(var(--hue) 95% 65%), hsl(calc(var(--hue) + 80) 95% 65%), hsl(var(--hue) 95% 65%)); color: #070916; font-weight: 800; }
+.primary { background: linear-gradient(90deg, #00c2ff, #8b5cf6, #ff3ea5); color: #fff; border: 0; box-shadow: 0 0 28px #8b5cf6aa; }
+#workers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.library { margin: 24px 0; padding: 16px; border: 1px solid #a98bff66; border-radius: 18px; background: #0d1124cc; }
+.library summary { cursor: pointer; font-weight: 700; }
+.library input, .library select { background: #070916; color: inherit; border: 1px solid #a98bff66; border-radius: 10px; padding: 10px; max-width: 100%; }
+.library .bar { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+#list { display: flex; flex-wrap: wrap; gap: 8px; max-height: 260px; overflow: auto; }
+#list button { background: #171c38; color: inherit; border: 1px solid #5ef2ff44; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+#list button:hover { border-color: #5ef2ff; box-shadow: 0 0 14px #5ef2ff88; }
+@media (prefers-reduced-motion: reduce) { *, h1 { animation: none !important; transition: none !important; } }
