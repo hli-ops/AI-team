@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Team</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="aurora"><i></i><i></i><i></i></div>
+  <header>
+    <div class="logo"><span></span>AI Team</div>
+    <button id="keyButton" class="ghost">API key</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Every model has a <em>job.</em></h1>
+      <p>A lead splits your task. Specialists work in parallel. A finisher ships the answer.</p>
+      <form id="form" class="composer">
+        <textarea id="task" rows="3" placeholder="What should your team work on?" required></textarea>
+        <div class="bar">
+          <div class="presets">
+            <span>Line-up</span>
+            <button type="button" id="dream">✨ Dream team</button>
+            <button type="button" data-preset="balanced">Balanced</button>
+            <button type="button" data-preset="fast">Fast and cheap</button>
+            <button type="button" data-preset="max">Max quality</button>
+          </div>
+          <button id="run" class="primary">Run team</button>
+        </div>
+      </form>
+      <p id="notice" role="alert"></p>
+    </section>
+
+    <details class="library">
+      <summary>Model library <span id="count"></span></summary>
+      <div class="bar"><input id="search" placeholder="Search Claude, GPT, Qwen, Kimi…" aria-label="Search models"><label>Assign to <select id="target"></select></label></div>
+      <div id="list"></div>
+    </details>
+
+    <div class="stats">
+      <div><b id="time">0.0s</b>elapsed</div>
+      <div><b id="tokens">0</b>tokens</div>
+      <div><b id="cost">$0.0000</b>cost</div>
+    </div>
+
+    <section class="stage"><h2>1. Plan</h2><div id="lead" class="grid one"></div></section>
+    <div class="flow"></div>
+    <section class="stage"><h2>2. Work in parallel <button id="add" class="ghost">Add role</button></h2><div id="workers" class="grid"></div></section>
+    <div class="flow"></div>
+    <section class="stage"><h2>3. Finish <button id="copy" class="ghost" hidden>Copy answer</button></h2><div id="finisher" class="grid one"></div></section>
+  </main>
+
+  <dialog id="keyDialog">
+    <form method="dialog">
+      <h3>OpenRouter API key</h3>
+      <p>One key reaches every model. It stays in this browser. <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer">Get a key</a></p>
+      <input id="key" type="password" placeholder="sk-or-..." autocomplete="off">
+      <div class="bar"><button value="cancel" class="ghost">Cancel</button><button value="save" class="primary">Save</button></div>
+    </form>
+  </dialog>
+
+  <datalist id="models"></datalist>
+
+  <template id="card">
+    <article class="card">
+      <div class="top">
+        <span class="avatar"></span>
+        <input class="name" aria-label="Role name" maxlength="40">
+        <span class="state">Ready</span>
+        <button type="button" class="remove" aria-label="Remove role">×</button>
+      </div>
+      <label>Model<input class="model" list="models" maxlength="100" spellcheck="false"></label>
+      <details><summary>Instructions</summary><textarea class="instructions" rows="4" maxlength="2000"></textarea></details>
+      <p class="assignment" hidden></p>
+      <div class="output" hidden></div>
+      <footer></footer>
+    </article>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
