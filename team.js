@@ -12,8 +12,8 @@ export function validate(body) {
     instructions: text(r?.instructions, 2000, `Instructions for ${r?.name}`),
   });
   const workers = body?.workers;
-  if (!Array.isArray(workers) || workers.length < 1 || workers.length > 6) {
-    throw new Error('A team needs 1 to 6 specialists');
+  if (!Array.isArray(workers) || workers.length < 1 || workers.length > 12) {
+    throw new Error('A team needs 1 to 12 specialists');
   }
   return {
     task: text(body.task, 20_000, 'Task'),

@@ -33,7 +33,7 @@ async function listModels() {
   const res = await fetch(`${UPSTREAM}/models`, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`Model list failed (${res.status})`);
   const { data } = await res.json();
-  models = { at: Date.now(), list: data.map((m) => ({ id: m.id, name: m.name })) };
+  models = { at: Date.now(), list: data.filter((m) => m.architecture?.output_modalities?.includes('text') ?? true).map((m) => ({ id: m.id, name: m.name, created: m.created })) };
   return models.list;
 }
 
