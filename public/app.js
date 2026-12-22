@@ -48,7 +48,9 @@ function fill(select, current) {
     if (!groups.has(company)) groups.set(company, Object.assign(document.createElement('optgroup'), { label: company }));
     groups.get(company).append(new Option(m.name, m.id));
   }
-  select.replaceChildren(...groups.values());
+  const star = Object.assign(document.createElement('optgroup'), { label: '⭐ Featured' });
+  for (const m of library.filter((m) => /claude-(fable-5\.2|opus-(5\.6|5|4\.8)|sonnet-5\.6)$|codex|gpt-6\.3|gemini-4|grok-4\.7/.test(m.id) && !/:|batch/.test(m.id))) star.append(new Option(m.name, m.id));
+  select.replaceChildren(...(star.children.length ? [star] : []), ...groups.values());
   if (!library.some((m) => m.id === current)) select.prepend(new Option(current, current));
   select.value = current;
 }
@@ -129,6 +131,8 @@ function handle(event, totals) {
         note.hidden = false;
       }
     }
+  } else if (event.type === 'finished') {
+    remember();
   } else if (event.type === 'failed') {
     $('#notice').textContent = event.message;
   }
@@ -287,3 +291,69 @@ fetch('/api/models')
     else render();
   })
   .catch(() => {});
+
+// Missions, file attach, history, download and follow-up
+const MISSIONS = {
+  '🎓 Explain it': 'Teach me this topic from the basics, with examples and a short check of my understanding: ',
+  '🧠 Quiz me': 'Write a 10-question quiz with an answer key and explanations about: ',
+  '📅 Study plan': 'Build a realistic study plan. My subject, exam date and free hours are: ',
+  '✍️ Essay feedback': 'Give feedback that helps me improve this essay myself. Do not rewrite it for me:\n',
+  '💻 Code review': 'Review this code for bugs, security and clarity, and explain each fix:\n',
+  '🚀 Business plan': 'Make a lean business plan with risks and first steps for: ',
+  '📝 Meeting notes': 'Turn these notes into decisions, owners and next actions:\n',
+  '📧 Email': 'Draft a clear, professional email about: ',
+};
+for (const [label, text] of Object.entries(MISSIONS)) {
+  const b = Object.assign(document.createElement('button'), { type: 'button', textContent: label });
+  b.onclick = () => { if (!controller) { $('#task').value = text; $('#task').focus(); } };
+  $('#missions').append(b);
+}
+
+$('#file').onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const text = await file.text();
+  const whole = `${$('#task').value}\n\n--- ${file.name} ---\n${text}`;
+  $('#task').value = whole.slice(0, 20000);
+  $('#notice').textContent = whole.length > 20000 ? 'File was too long, so the end was cut off.' : `${file.name} added.`;
+  e.target.value = '';
+};
+
+const past = () => { try { return JSON.parse(localStorage.getItem('history')) || []; } catch { return []; } };
+const answer = () => $('#finisher .output')?.textContent || '';
+
+function showHistory() {
+  $('#past').replaceChildren(...past().map((h) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', textContent: h.task.slice(0, 60) });
+    b.onclick = () => {
+      if (controller) return;
+      $('#task').value = h.task;
+      const out = $('#finisher .output');
+      out.textContent = h.answer;
+      out.hidden = false;
+      $('#copy').hidden = false;
+      out.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    return b;
+  }));
+}
+
+function remember() {
+  if (!answer()) return;
+  try { localStorage.setItem('history', JSON.stringify([{ task: $('#task').value, answer: answer() }, ...past()].slice(0, 20))); } catch {}
+  showHistory();
+}
+
+$('#download').onclick = () => {
+  if (!answer()) return;
+  const url = URL.createObjectURL(new Blob([`# Task\n${$('#task').value}\n\n# Answer\n${answer()}\n`], { type: 'text/markdown' }));
+  Object.assign(document.createElement('a'), { href: url, download: 'ai-team-answer.md' }).click();
+  URL.revokeObjectURL(url);
+};
+$('#follow').onclick = () => {
+  if (controller || !answer()) return;
+  $('#task').value = `Previous answer:\n${answer().slice(0, 15000)}\n\nMy follow-up: `;
+  $('#task').focus();
+};
+$('#wipe').onclick = () => { localStorage.removeItem('history'); showHistory(); };
+showHistory();

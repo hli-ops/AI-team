@@ -17,6 +17,7 @@
     <section class="hero">
       <h1>Every model has a <em>job.</em></h1>
       <p>A lead splits your task. Specialists work in parallel. A finisher ships the answer.</p>
+      <div id="missions" class="chips"></div>
       <form id="form" class="composer">
         <textarea id="task" rows="3" placeholder="What should your team work on?" required></textarea>
         <div class="bar">
@@ -27,6 +28,7 @@
             <button type="button" data-preset="fast">Fast and cheap</button>
             <button type="button" data-preset="max">Max quality</button>
           </div>
+          <label class="attach">📎 Attach text file<input id="file" type="file" accept=".txt,.md,.csv,.json,.js,.ts,.py,.java,.html,.css" hidden></label>
           <button id="run" class="primary">Run team</button>
         </div>
       </form>
@@ -50,6 +52,8 @@
     <section class="stage"><h2>2. Work in parallel <button id="add" class="ghost">Add role</button></h2><div id="workers" class="grid"></div></section>
     <div class="flow"></div>
     <section class="stage"><h2>3. Finish <button id="copy" class="ghost" hidden>Copy answer</button></h2><div id="finisher" class="grid one"></div></section>
+    <div class="chips"><button type="button" id="download">⬇ Download answer</button><button type="button" id="follow">↩ Follow up</button></div>
+    <details class="library"><summary>History (saved in this browser)</summary><div id="past" class="chips"></div><div class="chips"><button type="button" id="wipe">Clear history</button></div></details>
   </main>
 
   <dialog id="keyDialog">

@@ -91,3 +91,6 @@ h1, h1 em { background: linear-gradient(90deg, #5ef2ff, #a98bff, #ff5fc4, #5ef2f
 #list button:hover { border-color: #5ef2ff; box-shadow: 0 0 14px #5ef2ff88; }
 @media (prefers-reduced-motion: reduce) { *, h1 { animation: none !important; transition: none !important; } }
 .card select.model { width: 100%; min-width: 0; padding: 10px; border-radius: 10px; background: #070916; color: #eef1ff; border: 1px solid hsl(var(--hue) 90% 62% / .55); font: inherit; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0; }
+.chips button, .attach { background: #171c38cc; color: #eef1ff; border: 1px solid #a98bff66; border-radius: 999px; padding: 8px 14px; cursor: pointer; font: inherit; }
+.chips button:hover, .attach:hover { border-color: #5ef2ff; box-shadow: 0 0 16px #5ef2ff66; }
