@@ -357,3 +357,13 @@ $('#follow').onclick = () => {
 };
 $('#wipe').onclick = () => { localStorage.removeItem('history'); showHistory(); };
 showHistory();
+
+// Every role gets a free model, mixing the newest ones
+$('#freeteam').onclick = () => {
+  const free = library.filter((m) => m.id.endsWith(':free') && !/guard|embed|safety/.test(m.id)).sort((a, b) => b.created - a.created);
+  if (!free.length) return ($('#notice').textContent = 'No free models loaded yet. Refresh and try again.');
+  roles().forEach((r, i) => (r.model = free[i % free.length].id));
+  save();
+  render();
+  $('#notice').textContent = 'Every role now uses a free model.';
+};
