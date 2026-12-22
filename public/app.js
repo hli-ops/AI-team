@@ -38,11 +38,26 @@ let team = load();
 let controller = null;
 let timer;
 const cards = new Map();
+let library = [];
+
+// Every model, grouped by company, plus the current choice if the list lacks it.
+function fill(select, current) {
+  const groups = new Map();
+  for (const m of [...library].sort((a, b) => a.id.localeCompare(b.id))) {
+    const company = m.id.split('/')[0];
+    if (!groups.has(company)) groups.set(company, Object.assign(document.createElement('optgroup'), { label: company }));
+    groups.get(company).append(new Option(m.name, m.id));
+  }
+  select.replaceChildren(...groups.values());
+  if (!library.some((m) => m.id === current)) select.prepend(new Option(current, current));
+  select.value = current;
+}
 const save = () => localStorage.setItem('team2', JSON.stringify(team));
 
 function card(role, hue, removable) {
   const el = $('#card').content.firstElementChild.cloneNode(true);
   el.style.setProperty('--hue', hue);
+  fill($('.model', el), role.model);
   for (const field of ['name', 'model', 'instructions']) {
     const input = $('.' + field, el);
     input.value = role[field];
@@ -123,7 +138,7 @@ function lock(running) {
   $('#run').textContent = running ? 'Stop' : 'Run team';
   $('#run').classList.toggle('stop', running);
   document.body.classList.toggle('running', running);
-  for (const el of document.querySelectorAll('.card input, .card textarea, .remove, #add, .presets button')) el.disabled = running;
+  for (const el of document.querySelectorAll('.card input, .card select, .card textarea, .remove, #add, .presets button')) el.disabled = running;
   if (!running) $('#add').disabled = team.workers.length >= 12;
 }
 
@@ -214,7 +229,6 @@ keyLabel();
 render();
 
 // Model library and the one-click mixed team
-let library = [];
 const DREAM = { lead: 'anthropic/', research: 'perplexity/', build: 'anthropic/', critic: 'x-ai/', architect: 'openai/', design: 'google/', writer: 'moonshotai/', analyst: 'qwen/', tester: 'deepseek/', facts: 'perplexity/', marketer: 'x-ai/', finisher: 'openai/' };
 const LIKE = { 'anthropic/': /sonnet/, 'openai/': /gpt-\d/, 'google/': /gemini/, 'x-ai/': /grok/, 'perplexity/': /sonar/ };
 const SKIP = /image|audio|free|mini|nano|lite|preview|oss|deep-research|multi-agent|custom|guard|embed/;
@@ -268,6 +282,8 @@ fetch('/api/models')
     library = list;
     $('#models').replaceChildren(...list.map((m) => new Option(m.name, m.id)));
     showLibrary();
-    if (!localStorage.getItem('team2') && !controller) dreamTeam();
+    if (controller) return;
+    if (!localStorage.getItem('team2')) dreamTeam();
+    else render();
   })
   .catch(() => {});
